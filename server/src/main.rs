@@ -13,6 +13,9 @@ use hexmap_server::state::AppState;
 
 #[tokio::main]
 async fn main() {
+    // All outbound TLS (Supabase Postgres, JWKS fetch) goes through rustls; pin it to
+    // aws-lc-rs so connections negotiate post-quantum X25519MLKEM768 key exchange.
+    let _ = rustls::crypto::aws_lc_rs::default_provider().install_default();
     dotenvy::dotenv().ok();
     observability::init_tracing();
     let metrics = observability::install_metrics();
